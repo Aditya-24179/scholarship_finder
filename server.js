@@ -420,7 +420,6 @@ app.get('/api/recommendations/:studentId', async (req, res) => {
       [profile.category_id, studentLevel, profile.course_id, profile.course_id, profile.family_income]
     );
 
-
     await attachCoursesToRows(rows);
     res.json({ hasProfile: true, scholarships: rows });
   } catch (err) {
@@ -443,6 +442,7 @@ app.get('/api/scholarships', async (req, res) => {
     let sql = `
       SELECT DISTINCT s.sch_id, s.sch_name, s.sch_amt, s.max_fam_income, s.min_marks, s.target_level,
              DATE_FORMAT(s.deadline, '%Y-%m-%d') AS deadline,
+             (s.deadline IS NULL) AS deadline_is_null,
              p.p_name, p.p_type, c.course_name
       FROM scholarship s
       JOIN provider p ON s.p_id = p.p_id
@@ -485,7 +485,7 @@ app.get('/api/scholarships', async (req, res) => {
       values.push(marks);
     }
 
-    sql += ' ORDER BY s.deadline_is_null, deadline ASC';
+    sql += ' ORDER BY deadline_is_null ASC, deadline ASC';
 
     const [rows] = await db.query(sql, values);
     await attachCoursesToRows(rows);
@@ -914,86 +914,56 @@ app.delete('/api/admin/scholarships/:id', async (req, res) => {
     const oldCourses = courseNameList(oldData.courses);
     const oldSteps = stepTextList(oldData.steps);
 
-    const [catResult] = await db.query('DELETE FROM scholarship_category WHERE sch_id = ?', [schId]);
-    const [courseResult] = await db.query('DELETE FROM scholarship_course WHERE sch_id = ?', [schId]);
-    const [stepResult] = await db.query('DELETE FROM scholarship_steps WHERE sch_id = ?', [schId]);
+    await db.query('DELETE FROM scholarship_category WHERE sch_id = ?', [schId]);
+    await db.query('DELETE FROM scholarship_course WHERE sch_id = ?', [schId]);
+    await db.query('DELETE FROM scholarship_steps WHERE sch_id = ?', [schId]);
     await db.query('DELETE FROM scholarship WHERE sch_id = ?', [schId]);
-
-    const details = [
-      'Removed rows -> scholarship: 1, scholarship_category: ' + catResult.affectedRows + ', scholarship_course: ' + courseResult.affectedRows + ', scholarship_steps: ' + stepResult.affectedRows,
-      'Provider: ' + oldS.p_name,
-      'Courses: ' + (oldCourses.length > 0 ? oldCourses.join(', ') : 'All Courses'),
-      'Amount: Rs. ' + oldS.sch_amt,
-      'Max Family Income: ' + (oldS.max_fam_income !== null ? 'Rs. ' + oldS.max_fam_income : 'No limit'),
-      'Min Marks: ' + (oldS.min_marks !== null ? oldS.min_marks + '%' : 'None'),
-      'Deadline: ' + (oldS.deadline || 'None'),
-      'Status Before Delete: ' + (oldS.is_active === 'Y' ? 'Active (Y)' : 'Inactive (N)'),
-      'Categories Removed: ' + (oldCats.length > 0 ? oldCats.join(', ') : 'None')
-    ];
-
-    for (let i = 0; i < oldSteps.length; i++) {
-      details.push('Step ' + (i + 1) + ' Removed: ' + oldSteps[i]);
-    }
 
     saveLog(
       'DELETE',
       adminEmail,
       schId,
       oldS.sch_name,
-      'Deleted scholarship #' + schId + ' and all linked records (' + catResult.affectedRows + ' categories, ' + courseResult.affectedRows + ' course links, ' + stepResult.affectedRows + ' steps)',
-      details
+      'Deleted scholarship #' + schId + ' ("' + oldS.sch_name + '")',
+      [
+        'Provider: ' + oldS.p_name,
+        'Amount: Rs. ' + oldS.sch_amt,
+        'Courses: ' + (oldCourses.length > 0 ? oldCourses.join(', ') : 'All Courses'),
+        'Categories: ' + (oldCats.length > 0 ? oldCats.join(', ') : 'None'),
+        'Steps Deleted: ' + oldSteps.length
+      ]
     );
 
-    res.json({
-      message: 'Deleted scholarship #' + schId + ' along with ' + catResult.affectedRows + ' category link(s), ' + courseResult.affectedRows + ' course link(s), and ' + stepResult.affectedRows + ' step(s).'
-    });
+    res.json({ message: 'Scholarship deleted successfully.' });
   } catch (err) {
     console.log(err);
     res.status(500).json({ error: 'Could not delete scholarship: ' + err.message });
   }
 });
 
-// 15. Get complete admin trace log
+// 15. Get admin trace logs
 app.get('/api/admin/logs', (req, res) => {
   try {
-    const actionFilter = req.query.action ? req.query.action.toUpperCase() : '';
-    const logs = readLogs();
-
-    if (!actionFilter || actionFilter === 'ALL') {
-      return res.json(logs);
-    }
-
-    const filtered = [];
-    for (let i = 0; i < logs.length; i++) {
-      if (logs[i].action === actionFilter) {
-        filtered.push(logs[i]);
-      }
-    }
-    res.json(filtered);
+    res.json(readLogs());
   } catch (err) {
     console.log(err);
-    res.status(500).json({ error: 'Could not read trace logs.' });
+    res.status(500).json({ error: 'Could not read admin logs.' });
   }
 });
 
-// Connect to MySQL first, ensure scholarship_course mapping table exists, then start server
-async function startServer() {
-  try {
-    db = await connectDB();
-    await db.query(`
-      CREATE TABLE IF NOT EXISTS scholarship_course (
-        sch_id INT NOT NULL,
-        course_id INT NOT NULL,
-        PRIMARY KEY (sch_id, course_id)
-      )
-    `);
+// ==========================================
+// START SERVER
+// ==========================================
+
+connectDB()
+  .then((connection) => {
+    db = connection;
     app.listen(PORT, () => {
       console.log('Server running at http://localhost:' + PORT);
       console.log('Admin page: http://localhost:' + PORT + '/admin.html');
     });
-  } catch (err) {
-    console.log('Database connection failed:', err.message);
-  }
-}
-
-startServer();
+  })
+  .catch((err) => {
+    console.error('Failed to connect to database:', err);
+    process.exit(1);
+  });
