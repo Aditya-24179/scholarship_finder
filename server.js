@@ -401,6 +401,7 @@ app.get('/api/recommendations/:studentId', async (req, res) => {
     const [rows] = await db.query(
       `SELECT DISTINCT s.sch_id, s.sch_name, s.sch_amt, s.max_fam_income, s.min_marks, s.target_level,
               DATE_FORMAT(s.deadline, '%Y-%m-%d') AS deadline,
+              (s.deadline IS NULL) AS deadline_is_null,
               p.p_name, p.p_type, c.course_name
        FROM scholarship s
        JOIN provider p ON s.p_id = p.p_id
@@ -415,9 +416,10 @@ app.get('/api/recommendations/:studentId', async (req, res) => {
            OR EXISTS (SELECT 1 FROM scholarship_course sc3 WHERE sc3.sch_id = s.sch_id AND sc3.course_id = ?)
          )
          AND (s.max_fam_income IS NULL OR s.max_fam_income >= ?)
-       ORDER BY s.deadline IS NULL, s.deadline ASC`,
+       ORDER BY deadline_is_null ASC, deadline ASC`,
       [profile.category_id, studentLevel, profile.course_id, profile.course_id, profile.family_income]
     );
+
 
     await attachCoursesToRows(rows);
     res.json({ hasProfile: true, scholarships: rows });
@@ -483,7 +485,7 @@ app.get('/api/scholarships', async (req, res) => {
       values.push(marks);
     }
 
-    sql += ' ORDER BY s.deadline IS NULL, s.deadline ASC';
+    sql += ' ORDER BY s.deadline_is_null, deadline ASC';
 
     const [rows] = await db.query(sql, values);
     await attachCoursesToRows(rows);
