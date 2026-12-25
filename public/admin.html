@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Scholarship Finder - Admin Panel</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <h1>Scholarship Finder - Admin Panel</h1>
+    <div>
+      <select id="langSelect" onchange="changeLanguage(this.value)" aria-label="Language">
+        <option value="en">English</option>
+        <option value="kn">ಕನ್ನಡ</option>
+      </select>
+      <a href="index.html"><button type="button" class="header-btn">Student Login Page</button></a>
+      <button type="button" id="adminLogoutBtn" class="danger" style="display: none;" onclick="logoutAdmin()">Logout</button>
+    </div>
+  </header>
+
+  <!-- Admin Login Box -->
+  <div id="adminLoginBox" class="auth-box">
+    <h2>Admin Login</h2>
+    <div id="adminLoginMsg" class="msg"></div>
+    <form onsubmit="loginAdmin(event)">
+      <label>Admin Email</label>
+      <input type="email" id="adminEmail" required>
+      <label>Admin Password</label>
+      <input type="password" id="adminPassword" required>
+      <button type="submit">Login as Admin</button>
+    </form>
+  </div>
+
+  <!-- Admin Panel (shown after login) -->
+  <div id="adminPanel" style="display: none;">
+    <nav>
+      <button type="button" id="tabListBtn" class="active" onclick="showAdminTab('listSection')">All Scholarships</button>
+      <button type="button" id="tabFormBtn" onclick="openAddForm()">+ Add New Scholarship</button>
+      <button type="button" id="tabTraceBtn" onclick="showAdminTab('traceSection')">Activity Trace</button>
+    </nav>
+
+    <div class="container">
+      <div id="adminMsg" class="msg"></div>
+
+      <!-- Tab 1: Manage Existing Scholarships -->
+      <section id="listSection">
+        <h2>Manage Scholarships</h2>
+        <p class="hint">Shows both Active (Y) and Inactive (N) scholarships. Click Edit to update any attribute, or Delete to remove the scholarship and all linked categories/courses/steps.</p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Scholarship Name</th>
+                <th>Provider</th>
+                <th>Level</th>
+                <th>Courses</th>
+                <th>Categories</th>
+                <th>Amount</th>
+                <th>Max Income</th>
+                <th>Min Marks</th>
+                <th>Deadline</th>
+                <th>Status</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="adminSchTable"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Tab 2: Add or Edit Scholarship Form -->
+      <section id="formSection" style="display: none;">
+        <h2 id="formHeading">Add New Scholarship</h2>
+        <form id="schForm" class="card" onsubmit="saveScholarship(event)">
+          <input type="hidden" id="editSchId">
+
+          <div class="grid-2">
+            <div>
+              <label>Scholarship Name *</label>
+              <input type="text" id="fName" required>
+            </div>
+            <div>
+              <label>Provider *</label>
+              <select id="fProvider" required></select>
+            </div>
+            <div>
+              <label>Scholarship Amount (Rs.) *</label>
+              <input type="number" id="fAmt" step="0.01" min="0" required>
+            </div>
+            <div>
+              <label>Max Family Income (Rs.) (optional)</label>
+              <input type="number" id="fMaxIncome" step="0.01" min="0" placeholder="Leave blank for no limit">
+            </div>
+            <div>
+              <label>Minimum Marks (%) (optional)</label>
+              <input type="number" id="fMinMarks" step="0.01" min="0" max="100" placeholder="Leave blank for none">
+            </div>
+            <div>
+              <label>Deadline (optional)</label>
+              <input type="date" id="fDeadline">
+            </div>
+            <div>
+              <label>Target Level *</label>
+              <select id="fLevel" required>
+                <option value="ALL">All Levels (ALL)</option>
+                <option value="UG">UG</option>
+                <option value="PG">PG</option>
+              </select>
+            </div>
+            <div>
+              <label>Status *</label>
+              <select id="fActive" required>
+                <option value="Y">Active (Y)</option>
+                <option value="N">Inactive (N)</option>
+              </select>
+            </div>
+            <div>
+              <label>Official Link (optional)</label>
+              <input type="url" id="fOfficialLink" placeholder="https://...">
+            </div>
+            <div>
+              <label>Platform Link (optional)</label>
+              <input type="url" id="fPlatformLink" placeholder="https://...">
+            </div>
+          </div>
+
+          <div class="mapping-box">
+            <label>Eligible Courses (saved in scholarship_course)</label>
+            <p class="hint" style="margin-top: 0;">Select one or more courses, or choose All Courses to make it open to every course.</p>
+            <div class="level-filter-bar">
+              <span>Quick Filter:</span>
+              <button type="button" class="chip-btn active" id="chipAll" onclick="filterAdminCourseBoxes('ALL')">All</button>
+              <button type="button" class="chip-btn" id="chipUG" onclick="filterAdminCourseBoxes('UG')">UG</button>
+              <button type="button" class="chip-btn" id="chipPG" onclick="filterAdminCourseBoxes('PG')">PG</button>
+              <button type="button" class="chip-btn" onclick="selectCoursesByLevel('UG')">Select All UG</button>
+              <button type="button" class="chip-btn" onclick="selectCoursesByLevel('PG')">Select All PG</button>
+            </div>
+            <div id="fCourseBoxes" class="checkbox-group"></div>
+          </div>
+
+          <div class="mapping-box">
+            <label>Eligible Categories (saved in scholarship_category)</label>
+            <p class="hint" style="margin-top: 0;">Select one or more categories, or choose All Categories to select every category at once.</p>
+            <div id="fCategoryBoxes" class="checkbox-group"></div>
+          </div>
+
+          <label>Application Steps (saved in scholarship_steps)</label>
+          <p class="hint">Write one step per line. Line 1 becomes Step 1, Line 2 becomes Step 2, etc.</p>
+          <textarea id="fSteps" rows="5" placeholder="Register on the official portal&#10;Fill in personal and college details&#10;Upload marks card and income certificate&#10;Submit the form"></textarea>
+
+          <button type="submit" id="saveSchBtn">Save Scholarship</button>
+          <button type="button" class="secondary" onclick="cancelEdit()">Cancel</button>
+        </form>
+      </section>
+
+      <!-- Tab 3: Complete Activity Trace -->
+      <section id="traceSection" style="display: none;">
+        <h2>Admin Activity Trace</h2>
+        <p class="hint">Every ADD, UPDATE, and DELETE action is saved in <code>admin_logs.json</code> with timestamp, old vs new changes, and deleted row counts.</p>
+
+        <div class="card" style="display: flex; gap: 12px; align-items: center;">
+          <label style="margin: 0; white-space: nowrap;">Filter by Action:</label>
+          <select id="logFilter" onchange="loadLogs()" style="max-width: 180px; margin: 0;">
+            <option value="ALL">All Actions</option>
+            <option value="ADD">ADD</option>
+            <option value="UPDATE">UPDATE</option>
+            <option value="DELETE">DELETE</option>
+          </select>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Log #</th>
+                <th>Time</th>
+                <th>Action</th>
+                <th>Admin</th>
+                <th>Scholarship</th>
+                <th>Summary & Details</th>
+              </tr>
+            </thead>
+            <tbody id="traceTableBody"></tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <script src="admin.js"></script>
+  <script src="lang.js"></script>
+</body>
+</html>

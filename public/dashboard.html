@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Scholarship Finder - Dashboard</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <h1>Scholarship Finder</h1>
+    <div>
+      <select id="langSelect" onchange="changeLanguage(this.value)" aria-label="Language">
+        <option value="en">English</option>
+        <option value="kn">ಕನ್ನಡ</option>
+      </select>
+      <span id="welcomeUser" style="margin: 0 6px; font-weight: 600;"></span>
+      <button type="button" class="danger" onclick="logoutUser()">Logout</button>
+    </div>
+  </header>
+
+  <nav>
+    <button type="button" id="btnRec" class="active" onclick="showTab('recSection')">Recommendations</button>
+    <button type="button" id="btnSearch" onclick="showTab('searchSection')">Search Scholarships</button>
+    <button type="button" id="btnProfile" onclick="showTab('profileSection')">My Profile</button>
+  </nav>
+
+  <div class="container">
+    <!-- Recommendations Section (FR4) -->
+    <section id="recSection">
+      <h2>Recommended For You</h2>
+      <div id="recList"></div>
+    </section>
+
+    <!-- Search Section (FR5) -->
+    <section id="searchSection" style="display: none;">
+      <h2>Search Scholarships</h2>
+      <form id="searchForm" class="card" onsubmit="searchScholarships(event)">
+        <div class="grid-2">
+          <div>
+            <label>Scholarship Name</label>
+            <input type="text" id="sName" placeholder="Search by name...">
+          </div>
+          <div>
+            <label>Level</label>
+            <select id="sLevel" onchange="filterSearchCourses()">
+              <option value="ALL">All Levels</option>
+              <option value="UG">UG</option>
+              <option value="PG">PG</option>
+            </select>
+          </div>
+          <div>
+            <label>Course</label>
+            <select id="sCourse"></select>
+          </div>
+          <div>
+            <label>Category</label>
+            <select id="sCategory"></select>
+          </div>
+          <div>
+            <label>Provider</label>
+            <select id="sProvider"></select>
+          </div>
+          <div>
+            <label>Family Income (Rs.)</label>
+            <input type="number" id="sIncome" step="0.01" placeholder="e.g. 250000">
+          </div>
+          <div>
+            <label>Previous Year Marks (%)</label>
+            <input type="number" id="sMarks" step="0.01" placeholder="e.g. 75">
+          </div>
+        </div>
+        <button type="submit">Search</button>
+        <button type="button" class="secondary" onclick="resetSearch()">Reset</button>
+      </form>
+      <div id="searchResults"></div>
+    </section>
+
+    <!-- Profile Section (FR3) - Education Level removed -->
+    <section id="profileSection" style="display: none;">
+      <h2>My Profile</h2>
+      <div id="profileMsg" class="msg"></div>
+      <form id="profileForm" class="card" onsubmit="saveProfile(event)">
+        <div class="grid-2">
+          <div>
+            <label>Student Name</label>
+            <input type="text" id="pName" disabled>
+          </div>
+          <div>
+            <label>Email</label>
+            <input type="email" id="pEmail" disabled>
+          </div>
+          <div>
+            <label>Category</label>
+            <select id="pCategory" required></select>
+          </div>
+          <div>
+            <label>Course</label>
+            <select id="pCourse" required></select>
+          </div>
+          <div>
+            <label>Family Income (Rs.)</label>
+            <input type="number" id="pIncome" step="0.01" required>
+          </div>
+          <div>
+            <label>College Name</label>
+            <input type="text" id="pCollege" required>
+          </div>
+          <div>
+            <label>Previous Year Marks (%)</label>
+            <input type="number" id="pMarks" step="0.01" min="0" max="100" required>
+          </div>
+        </div>
+        <button type="submit">Save Profile</button>
+      </form>
+    </section>
+  </div>
+
+  <script src="dashboard.js"></script>
+  <script src="lang.js"></script>
+</body>
+</html>

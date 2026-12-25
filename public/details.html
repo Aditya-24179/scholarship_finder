@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Scholarship Details</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <h1>Scholarship Finder</h1>
+    <div>
+      <select id="langSelect" onchange="changeLanguage(this.value)" aria-label="Language">
+        <option value="en">English</option>
+        <option value="kn">ಕನ್ನಡ</option>
+      </select>
+      <a href="dashboard.html"><button type="button" class="header-btn">Back to Dashboard</button></a>
+    </div>
+  </header>
+
+  <div class="container">
+    <div id="detailsBox" class="card">Loading...</div>
+
+    <!-- Eligibility Check (FR6) -->
+    <div class="card">
+      <h3>Check Your Eligibility</h3>
+      <p class="hint" style="margin-top: 0;">Uses your saved profile (course, category, income) and the marks entered below.</p>
+      <label>Previous Year Marks (%)</label>
+      <input type="number" id="checkMarks" step="0.01" min="0" max="100" style="max-width: 220px;">
+      <br>
+      <button type="button" onclick="checkEligibility()">Check Eligibility</button>
+      <div id="eligResult" class="msg" style="margin-top: 12px;"></div>
+    </div>
+
+    <!-- Application Steps (FR7) -->
+    <div class="card">
+      <h3>Application Steps</h3>
+      <ol id="stepsList"></ol>
+    </div>
+  </div>
+
+  <script src="details.js"></script>
+  <script src="lang.js"></script>
+</body>
+</html>

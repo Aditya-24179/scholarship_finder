@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Scholarship Finder - Login</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <h1>Scholarship Finder</h1>
+    <div>
+      <select id="langSelect" onchange="changeLanguage(this.value)" aria-label="Language">
+        <option value="en">English</option>
+        <option value="kn">ಕನ್ನಡ</option>
+      </select>
+      <a href="admin.html"><button type="button" class="header-btn">Admin Login</button></a>
+    </div>
+  </header>
+
+  <div class="auth-box">
+    <div class="auth-tabs">
+      <button type="button" id="showLoginBtn" onclick="showLogin()">Login</button>
+      <button type="button" id="showRegBtn" class="secondary" onclick="showRegister()">Register</button>
+    </div>
+
+    <div id="authMsg" class="msg"></div>
+
+    <form id="loginForm" onsubmit="loginUser(event)">
+      <h2>Student Login</h2>
+      <label>Email</label>
+      <input type="email" id="loginEmail" required>
+      <label>Password</label>
+      <input type="password" id="loginPassword" required>
+      <button type="submit">Login</button>
+    </form>
+
+    <form id="registerForm" style="display: none;" onsubmit="registerUser(event)">
+      <h2>Create Account</h2>
+      <label>Full Name</label>
+      <input type="text" id="regName" required>
+      <label>Email</label>
+      <input type="email" id="regEmail" required>
+      <label>Password (min 8 characters)</label>
+      <input type="password" id="regPassword" minlength="8" required>
+      <button type="submit">Register</button>
+    </form>
+  </div>
+
+  <script src="auth.js"></script>
+  <script src="lang.js"></script>
+</body>
+</html>
