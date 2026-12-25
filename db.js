@@ -8,7 +8,8 @@ async function connectDB() {
     port: process.env.MYSQLPORT ? Number(process.env.MYSQLPORT) : 3306,
     user: process.env.MYSQLUSER || 'root',
     password: process.env.MYSQLPASSWORD || '', // no password for local MySQL
-    database: process.env.MYSQLDATABASE || 'scholarship_finder'
+    database: process.env.MYSQLDATABASE || 'scholarship_finder',
+    allowPublicKeyRetrieval: true
   });
 
   console.log('Connected to MySQL database!');
