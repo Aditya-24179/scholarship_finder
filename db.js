@@ -3,6 +3,13 @@ const mysql = require('mysql2/promise');
 // Simple single connection to MySQL (no pool)
 // Uses Railway environment variables in production, and local MySQL (no password) on your laptop
 async function connectDB() {
+  console.log(
+    'DB target:',
+    process.env.MYSQLHOST,
+    process.env.MYSQLPORT,
+    process.env.MYSQLDATABASE
+  );
+
   const db = await mysql.createConnection({
     host: process.env.MYSQLHOST || 'localhost',
     port: process.env.MYSQLPORT ? Number(process.env.MYSQLPORT) : 3306,
